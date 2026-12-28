@@ -52,35 +52,41 @@ button {
 <div id="end">تم اختراقك ⚠️</div>
 
 <script>
+let audio;
+let osc;
+let lfo;
+let gain;
+
 async function start() {
   document.getElementById("start").style.display = "none";
 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const audio = new AudioCtx();
+  audio = new AudioCtx();
   await audio.resume();
 
-  function scarySound() {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
+  osc = audio.createOscillator();
+  lfo = audio.createOscillator();
+  gain = audio.createGain();
 
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(1000, audio.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(
-      100, audio.currentTime + 1.5
-    );
+  const wobble = audio.createGain();
 
-    gain.gain.setValueAtTime(0.4, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001, audio.currentTime + 1.5
-    );
+  osc.type = "sawtooth";
+  osc.frequency.value = 750;
 
-    osc.connect(gain);
-    gain.connect(audio.destination);
-    osc.start();
-    osc.stop(audio.currentTime + 1.5);
-  }
+  lfo.type = "sine";
+  lfo.frequency.value = 7;
+  wobble.gain.value = 350;
 
-  scarySound();
+  lfo.connect(wobble);
+  wobble.connect(osc.frequency);
+
+  gain.gain.value = 0.12;
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  lfo.start();
 
   document.getElementById("photo1").style.display = "block";
 
@@ -92,6 +98,10 @@ async function start() {
   setTimeout(() => {
     document.getElementById("photo2").style.display = "none";
     document.getElementById("end").style.display = "block";
+
+    gain.gain.setTargetAtTime(0, audio.currentTime, 0.15);
+    osc.stop(audio.currentTime + 1);
+    lfo.stop(audio.currentTime + 1);
   }, 3600);
 }
 </script>
