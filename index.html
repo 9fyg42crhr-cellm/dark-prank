@@ -1,8 +1,10 @@
-<img id="photo1" src="2ca765b9-aeb1-40cf-b192-9e1f51f8b1a0.jpeg">
-<img id="photo2" src="IMG_1607.jpeg">
-let photos = ["photo1","photo2"];
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مفاجأة مرعبة</title>
+<title>Security Alert</title>
 <style>
 body {
   background: black;
@@ -33,32 +35,53 @@ button {
 }
 #end {
   display: none;
-  color: white;
-  font-size: 25px;
+  color: red;
+  font-size: 35px;
+  font-weight: bold;
+  margin-top: 40px;
 }
 </style>
 </head>
 <body>
 
-<h1>⚠️ عندك مفاجأة...</h1>
+<h1>⚠️ تحذير أمني</h1>
+
 <button id="start" onclick="start()">اضغط هنا 😈</button>
 
-<img id="photo1" src="photo1.jpg">
-<img id="photo2" src="photo2.jpg">
-<img id="photo3" src="photo3.jpg">
+<img id="photo1" src="2ca765b9-aeb1-40cf-b192-9e1f51f8b1a0.jpeg">
+<img id="photo2" src="IMG_1607.jpeg">
 
-<div id="end">😂😂 أمزح معك! مجرد مقلب ❤️</div>
+<div id="end">تم اختراقك ⚠️</div>
 
 <script>
 function start() {
   document.getElementById("start").style.display = "none";
-  let photos = ["photo1","photo2","photo3"];
+
+  // صوت تخويف إلكتروني
+  const audio = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audio.createOscillator();
+  const volume = audio.createGain();
+
+  oscillator.type = "sawtooth";
+  oscillator.frequency.setValueAtTime(900, audio.currentTime);
+  oscillator.frequency.exponentialRampToValueAtTime(120, audio.currentTime + 1.2);
+
+  volume.gain.setValueAtTime(0.3, audio.currentTime);
+  volume.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + 1.5);
+
+  oscillator.connect(volume);
+  volume.connect(audio.destination);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + 1.5);
+
+  let photos = ["photo1", "photo2"];
   let i = 0;
 
   function showNext() {
     if (i > 0) {
       document.getElementById(photos[i-1]).style.display = "none";
     }
+
     if (i < photos.length) {
       document.getElementById(photos[i]).style.display = "block";
       i++;
@@ -67,9 +90,11 @@ function start() {
       document.getElementById("end").style.display = "block";
     }
   }
+
   showNext();
 }
 </script>
 
 </body>
 </html>
+
